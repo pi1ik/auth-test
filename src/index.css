@@ -1,0 +1,32 @@
+:root {
+  background-color: rgba(245, 245, 245, 1);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+@font-face {
+  font-family: "SF Pro Text";
+  font-style: normal;
+  font-weight: 400;
+  src: local("SF Pro Text"),
+    url("assets/fonts/SFProText-Regular.ttf") format("ttf");
+}
+
+@font-face {
+  font-family: "SF Pro Text";
+  font-style: normal;
+  font-weight: 600;
+  src: local("SF Pro Text"),
+    url("assets/fonts/SFProText-Semibold.ttf") format("ttf");
+}
