@@ -17,18 +17,23 @@ export type LoginData = {
   password: string;
 };
 
-export type OtpData = {
+export interface OtpData extends LoginData {
+  otp: string[] | string;
+}
+
+export interface OptDataMock {
+  email: string;
+  password: string;
   otp: string;
-};
+}
 
-export type LoginResponse = {
-  success: boolean;
-  token: string;
-};
+export type AuthData = LoginData & Partial<OtpData>;
 
-export type OtpResponse = {
+export interface AuthResponse {
   success: boolean;
-};
+  message?: string;
+  token?: string;
+}
 
 export type ApiError = {
   status?: number;

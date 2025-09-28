@@ -1,43 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import { useApiError } from "./useApiError";
-
-import type {
-  LoginData,
-  LoginResponse,
-  OtpData,
-  OtpResponse,
-} from "../types/types";
+import type { AuthData, AuthResponse } from "../types/types";
 
 export function useLogin() {
   const { handleError } = useApiError();
 
-  return useMutation<LoginResponse, Error, LoginData>({
+  return useMutation<AuthResponse, Error, AuthData>({
     mutationFn: async (data) => {
-      const res = await fetch("/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-
-      if (!res.ok) {
-        const err = await res.json();
-        throw { status: res.status, message: err.message || "Login failed" };
-      }
-
-      return res.json();
-    },
-    onError: (error) => {
-      handleError(error);
-    },
-  });
-}
-
-export function useVerifyOtp() {
-  const { handleError } = useApiError();
-
-  return useMutation<OtpResponse, Error, OtpData>({
-    mutationFn: async (data) => {
-      const res = await fetch("/api/verify-otp", {
+      const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -47,7 +17,7 @@ export function useVerifyOtp() {
         const err = await res.json();
         throw {
           status: res.status,
-          message: err.message || "OTP verification failed",
+          message: err.message || "Authentication failed",
         };
       }
 

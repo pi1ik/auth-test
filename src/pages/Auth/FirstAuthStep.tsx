@@ -32,7 +32,9 @@ export const FirstAuthStep: React.FC<FirstAuthStepProps> = ({
         form={loginForm}
         name="login"
         size="large"
-        initialValues={loginData ?? {}}
+        initialValues={
+          loginData ?? { email: "info@mail.com", password: "123456" }
+        }
         style={{ width: "100%", marginTop: 20 }}
         scrollToFirstError={{ behavior: "instant", block: "end", focus: true }}
         onFinish={onFinish}

@@ -1,9 +1,9 @@
 import React from "react";
 import { Image, Flex } from "antd";
-import { useLogin, useVerifyOtp } from "../../hooks/useLogin";
+import { useLogin } from "../../hooks/useLogin";
 import { FirstAuthStep } from "./FirstAuthStep";
 import { SecondAuthStep } from "./SecondAuthStep";
-import type { LoginData, OtpData } from "../../types/types";
+import type { AuthData, LoginData } from "../../types/types";
 
 enum AuthStep {
   Login = 0,
@@ -12,36 +12,39 @@ enum AuthStep {
 
 export const Auth = () => {
   const [authStep, setAuthStep] = React.useState<AuthStep>(AuthStep.Login);
-  const [_otpData, setOtpData] = React.useState<OtpData | null>(null);
   const [loginData, setLoginData] = React.useState<LoginData | null>(null);
+
   const loginMutation = useLogin();
-  const otpMutation = useVerifyOtp();
 
-  const handleLogin = (values: LoginData) => {
-    setLoginData(values);
-    loginMutation.mutate(values, {
-      onSuccess: () => setAuthStep(AuthStep.OTP),
-      onError: (error) => console.error("Login failed:", error),
-    });
-  };
+  const handleLogin = (data: AuthData) => {
+    if (data.otp) {
+      const otpValue = Array.isArray(data.otp) ? data.otp.join("") : data.otp;
 
-  const handleOtpVerify = (values: OtpData) => {
-    setOtpData(values);
-    const otpString = Array.isArray(values.otp)
-      ? values.otp.join("")
-      : values.otp;
-
-    otpMutation.mutate(
-      { otp: otpString },
-      {
-        onSuccess: () => {
-          console.log("OTP verified successfully");
-        },
-        onError: (error) => {
-          console.error("OTP verification failed:", error);
-        },
-      }
-    );
+      loginMutation.mutate(
+        { otp: otpValue, email: data.email, password: data.password },
+        {
+          onSuccess: () => {
+            console.log("OTP verified successfully");
+          },
+          onError: (error) => {
+            console.error("OTP verification failed:", error);
+          },
+        }
+      );
+    } else {
+      loginMutation.mutate(
+        { email: data.email, password: data.password },
+        {
+          onSuccess: () => {
+            setLoginData({ email: data.email, password: data.password });
+            setAuthStep(AuthStep.OTP);
+          },
+          onError: (error) => {
+            console.error("Login failed:", error);
+          },
+        }
+      );
+    }
   };
 
   return (
@@ -68,16 +71,20 @@ export const Auth = () => {
       {authStep === AuthStep.Login ? (
         <FirstAuthStep
           loginData={loginData}
-          onFinish={handleLogin}
+          onFinish={(values) => handleLogin(values)}
           isLoading={loginMutation.isPending}
         />
       ) : (
         <SecondAuthStep
-          onSubmit={handleOtpVerify}
+          onSubmit={(values) => {
+            if (loginData) {
+              handleLogin({ ...loginData, otp: values.otp });
+            }
+          }}
           onBack={() => setAuthStep(AuthStep.Login)}
-          loading={otpMutation.isPending}
-          error={otpMutation.error ? otpMutation.error.message : undefined}
-          onResetError={otpMutation.reset}
+          loading={loginMutation.isPending}
+          error={loginMutation.error ? loginMutation.error.message : undefined}
+          onResetError={loginMutation.reset}
         />
       )}
     </Flex>

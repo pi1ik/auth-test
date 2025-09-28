@@ -1,7 +1,9 @@
-import { message } from "antd";
+import { App } from "antd";
 import type { ApiError } from "../types/types";
 
 export function useApiError() {
+  const { message } = App.useApp();
+
   const handleError = (error: unknown) => {
     let msg = "Something went wrong";
 
